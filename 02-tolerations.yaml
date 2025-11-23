@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tolerations
+  labels:
+    purpose: "tolerations-demo"
+spec:
+  # --------------------------------------------
+  # nodeSelector forces the Pod to run ONLY on a
+  # node that has the label:
+  #   topology.kubernetes.io/zone = us-east-1b
+  #
+  # If no nodes have this label → Pod stays Pending.
+  # --------------------------------------------
+  nodeSelector:
+    topology.kubernetes.io/zone: us-east-1b
+
+  containers:
+    - name: nginx
+      image: nginx
+      # Just running a simple NGINX container
+
+  # --------------------------------------------
+  # TOLERATIONS
+  #
+  # This allows the pod to be scheduled on nodes
+  # that have this taint:
+  #
+  #   hardware=gpu:NoSchedule
+  #
+  # Without this toleration:
+  #   → Pod will be BLOCKED from tainted nodes.
+  #
+  # With this toleration:
+  #   → Pod is ALLOWED to run there.
+  #
+  # NOTE: Toleration does NOT force the pod onto
+  #       that node. It just "allows" it.
+  # --------------------------------------------
+  tolerations:
+    - key: "hardware"
+      operator: "Equal" # Key must match exactly
+      value: "gpu" # Value must match the taint's value
+      effect: "NoSchedule" # Must tolerate NoSchedule taint
+    - key: "hardware"
+      operator: "Equal" # Key must match exactly
+      value: "gpu" # Value must match the taint's value
+      effect: "NoExecute" # Must tolerate NoExecute taint
+
+# taint is applied in cmd line using
+# kubectl taint node <node-name> hardware=gpu:NoSchedule
